@@ -1,12 +1,15 @@
 const express = require('express');
 const cors = require('cors');
-const routes = require('./routes/routes');
-require('dotenv').config();
+const bodyParser = require('body-parser');
+const authRoutes = require('./routes/auth');
+const productRoutes = require('./routes/products');
 
 const app = express();
-app.use(cors());
-app.use(express.json());
-app.use('/api', routes);
+app.use(cors());  // Para permitir fetch desde frontend
+app.use(bodyParser.json());
 
-const PORT = process.env.PORT || 3000;
-app.listen(PORT, () => console.log(`Servidor corriendo en puerto ${PORT}`));
+app.use('/api/auth', authRoutes);
+app.use('/api/products', productRoutes);
+
+const PORT = 15500;  // Cambia a 15500 si lo necesitas
+app.listen(PORT, () => console.log(`Server running on port ${PORT}`));
