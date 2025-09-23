@@ -31,6 +31,8 @@ const loadProducts = async () => {
   }
 };
 
+loadProducts();
+
 const productForm = document.getElementById('productForm');
 productForm.addEventListener('submit', async (e) => {
   e.preventDefault();
@@ -46,13 +48,17 @@ productForm.addEventListener('submit', async (e) => {
   try {
     const url = product.id ? `http://127.0.0.1:3000/api/products/${product.id}` : 'http://127.0.0.1:3000/api/products';
     const method = product.id ? 'PUT' : 'POST';
+    console.log('Sending product:', product);
     const response = await fetch(url, {
       method,
       headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
       body: JSON.stringify(product),
     });
+    console.log('Response status:', response.status);
     if (!response.ok) throw new Error(`HTTP error! Status: ${response.status}`);
-    loadProducts(); // Recarga la tabla
+    const result = await response.json();
+    console.log('Product saved:', result);
+    loadProducts();
     productForm.reset();
     document.getElementById('productId').value = '';
   } catch (err) {
@@ -62,11 +68,16 @@ productForm.addEventListener('submit', async (e) => {
 });
 
 function editProduct(id) {
+  console.log('Edit button clicked for id:', id); // Depuración
   fetch(`http://127.0.0.1:3000/api/products/${id}`, {
     headers: { Authorization: `Bearer ${token}` },
   })
-    .then(res => res.json())
+    .then(res => {
+      console.log('Fetch response status:', res.status);
+      return res.json();
+    })
     .then(product => {
+      console.log('Product fetched:', product);
       document.getElementById('productId').value = product.id;
       document.getElementById('name').value = product.name;
       document.getElementById('category').value = product.category;
@@ -96,5 +107,3 @@ document.getElementById('logout').addEventListener('click', () => {
   localStorage.removeItem('token');
   window.location.href = 'index.html';
 });
-
-loadProducts(); // Carga inicial
