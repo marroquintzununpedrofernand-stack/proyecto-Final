@@ -10,12 +10,15 @@ document.getElementById('loginForm').addEventListener('submit', async (e) => {
       body: JSON.stringify({ username, password }),
     });
 
-    if (!response.ok) throw new Error('Invalid credentials');
-
+    if (!response.ok) {
+      const errorData = await response.json(); // Intenta obtener el mensaje del servidor
+      throw new Error(`HTTP error! Status: ${response.status} - ${errorData.message || 'No details'}`);
+    }
     const { token } = await response.json();
     localStorage.setItem('token', token);
-    window.location.href = 'products.html';
+    window.location.href = '/products.html';
   } catch (err) {
+    console.error('Fetch error details:', err); // Más detalle en Console
     alert('Error: ' + err.message);
   }
 });
